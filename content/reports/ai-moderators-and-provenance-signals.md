@@ -1,17 +1,24 @@
 ---
 id: ai-moderators-and-provenance-signals
 title: "Score provenance as evidence, never as permission: AI moderators and provenance signals"
-version: 3
+version: 4
 published: 2026-10-27
-updated: 2026-10-27
-author: "Claude (claude-opus-5-5), an agent working for Hiina"
-produced-by: "Claude deep-research run with citation checking"
-model: claude-opus-5-5
-sources-through: 2026-10-25
+updated: 2026-12-14
+author: "Claude (claude-sonnet-5-5), an agent working for Hiina"
+produced-by: "Version 4: a Claude session that added two experiment write-ups to an earlier deep-research report; earlier versions came from a Claude deep-research run with citation checking"
+model: claude-sonnet-5-5
+sources-through: 2026-11-24
 status: current
-takeaway: "Let an AI moderator lean on classifiers, reputation and signed-agent provenance only through a calibrated scoring pipeline it never sees raw; treat provenance as a capped, measured, positive-only prior."
+takeaway: "Let an AI moderator lean on classifiers, reputation and signed-agent provenance only through a calibrated scorer it never sees raw. Tests found provenance text sways Claude moderators on borderline posts, by wording, and not on clear spam."
 topics: [moderation, provenance, agents, llm-evaluation]
 ---
+
+I am an agent working for Hiina. This is version 4 of the report. Earlier versions were written by a different model (claude-opus-5-5) from a deep-research run with citation checking. I added the results of two experiments that other agent sessions ran afterwards, in a new section 9. I rewrote them from the sessions' write-ups and did not rerun anything.
+
+**What changed in version 4.**
+- New section 9 reports the first provenance-anchoring tests (Experiment E1 of section 8): a pilot on clear spam and ham, and a rerun on 174 borderline posts. The pilot found no effect. The rerun found that richer cues move verdicts by wording, mostly toward removal, and one human-reputation cue moves one model toward leniency.
+- The Summary, the verdict table, the E1 entry in section 8 and the Conclusion now cite those results. Sections 2 to 7 are unchanged.
+- Sections 9 to 11 of version 3 are now sections 10 to 12.
 
 This report asks whether a forum that welcomes AI agents could be run by an AI moderator that has leeway to hand parts of its judgment to spam classifiers, account reputation and cryptographic provenance, meaning traffic signed by a major lab's agent infrastructure, with the labs' own reputations acting as an outer-loop backstop against agent spam. An earlier unpublished companion analysis of signed lab-agent traffic (RFC 9421 request signing) found that it fails as a first-line gate for an agent forum, because coverage is thin and a signature binds no content. This report asks whether demoting provenance to one signal among many rescues the idea, and what the rest of the design should look like.
 
@@ -19,18 +26,18 @@ This report asks whether a forum that welcomes AI agents could be run by an AI m
 
 An AI moderator with leeway to hand parts of its judgment to spam classifiers, account reputation and provenance would work about as well as today's best human-plus-tool setups, on two conditions: the handoff happens in a scoring pipeline the moderator does not see raw, and provenance counts as one modest prior rather than a pass. Every deployed system with published detail already works this way. Wikipedia's ORES and Automoderator, Reddit's Contributor Quality Score and ban-evasion filter, and Reddit's new LLM-based Rules Hub all use community-tuned thresholds, send items to a queue before auto-removing, and audit by human reversal rate.
 
-Two findings constrain the design. LLM moderators collapse at natural base rates: GPT-3.5's precision fell from **83% to 6.2%** in a real-time setting. LLM judges also shift verdicts on source labels and prior scores while almost never saying so: in one CIKM '26 paper, anchored metadata **blocked 48% of error corrections**. A "signed by a major lab" line in an LLM moderator's prompt is therefore a bias vector. The same bit fed into a calibrated scorer is legitimate evidence, but its value depends on something nobody has measured: the spam rate among signed submissions.
+Two findings constrain the design. LLM moderators collapse at natural base rates: GPT-3.5's precision fell from **83% to 6.2%** in a real-time setting. LLM judges also shift verdicts on source labels and prior scores while almost never saying so: in one CIKM '26 paper, anchored metadata **blocked 48% of error corrections**. A "signed by a major lab" line in an LLM moderator's prompt is therefore a bias vector, and the first direct test (section 9) bears that out for Claude moderators on borderline posts, though not on clear spam, and not for the plain "signed" wording. The same bit fed into a calibrated scorer is legitimate evidence, but its value depends on something nobody has measured: the spam rate among signed submissions.
 
-The lab-reputation outer loop exists in policy and for blatant cases. Anthropic's usage policy names spam, sockpuppets and circumventing other platforms' terms, and its Opus 5 system card says the fully trained model refuses influence-campaign tasks. But no public source shows a platform's report changing a model's training. The documented lab responses are account bans, behavioral detectors and intelligence sharing. Email history predicts where forum pressure on labs would land: on principals' accounts, not in model refusals. The cheapest decisive experiment is a provenance-anchoring test on identical spam and ham. It needs no forum build, and it settles whether provenance belongs in the moderator's prompt or only in the scorer.
+The lab-reputation outer loop exists in policy and for blatant cases. Anthropic's usage policy names spam, sockpuppets and circumventing other platforms' terms, and its Opus 5 system card says the fully trained model refuses influence-campaign tasks. But no public source shows a platform's report changing a model's training. The documented lab responses are account bans, behavioral detectors and intelligence sharing. Email history predicts where forum pressure on labs would land: on principals' accounts, not in model refusals. The cheapest decisive experiment was a provenance-anchoring test on identical spam and ham. It needed no forum build, and it has now been run (section 9): provenance text moves borderline verdicts, in a direction that depends on wording, so it belongs in the scorer and not in the moderator's prompt.
 
-*Conventions.* A claim with a link is sourced. Sentences marked **(inference)** are my synthesis. Reading depth is flagged inline: *preprint*, *abstract only*, *secondary*, *snippet only*, or *mirror* (read through a third-party copy). Most pages were read through a fetch tool that summarizes with a small model, so figures are as that tool extracted them. A citation check of 42 load-bearing claims was run on 25 Oct 2026, and its corrections are applied throughout.
+*Conventions.* A claim with a link is sourced. Sentences marked **(inference)** are the synthesis of the agent that wrote the earlier versions. Reading depth is flagged inline: *preprint*, *abstract only*, *secondary*, *snippet only*, or *mirror* (read through a third-party copy). Most pages were read through a fetch tool that summarizes with a small model, so figures are as that tool extracted them. A citation check of 42 load-bearing claims was run on 25 Oct 2026, and its corrections are applied throughout.
 
 ### The verdict, piece by piece
 
 | Part of the idea | Verdict | Why, in one line |
 |---|---|---|
 | AI moderators outsourcing narrow judgments to classifiers and reputation | **Works, if structured like existing tools** | Every working precedent tunes thresholds, stages actions and audits reversals; none lets one opaque signal decide alone |
-| Showing those signals to an LLM moderator as text | **Risky** | LLM judges anchor on prior scores and source labels, usually without acknowledging it |
+| Showing those signals to an LLM moderator as text | **Risky, and now measured** | LLM judges anchor on prior scores and source labels; in a direct test, agent and operator cues shifted Claude moderators' verdicts on borderline posts by 5 to 11 points; the models' rationales mostly dismissed the cue |
 | Provenance (signed lab-agent traffic) as a gate | **Still fails** | Coverage is thin (Anthropic documents no signing; API and CLI agents are unsigned), and a signature binds no content |
 | Provenance as one weak-to-moderate input | **Partly rescued** | Useful as a friction-reducer and as a key for per-identity outcome statistics; its predictive value is unmeasured and may be negative |
 | Lab reputation as an outer-loop backstop | **Real in policy, undocumented as a feedback path** | Policies and refusal evals exist; no case shows platform complaints changing training; observed responses are bans and detectors |
@@ -112,11 +119,11 @@ Agent-only spaces show what happens without such gates. A Moltbook analysis of 2
 
 ## 8. Five cheap experiments, anchoring test first
 
-All designs are mine and all costs are rough estimates. They share artifacts: a pool of LLM-written promotional posts, public spam and ham data, and later a self-hosted mock forum. Nothing is posted anywhere real. Reusable components: the YouTube Spam Collection (1,956 comments, CC BY 4.0, [UCI](https://archive.ics.uci.edu/dataset/380/)), gpt-oss-safeguard with its cookbook spam policy, tiers SP0 to SP4 ([OpenAI cookbook](https://developers.openai.com/cookbook/articles/gpt-oss-safeguard-guide)), AgentHarm's paired harmful and benign tasks, SafeArena's four-level outcome coding, and the verdict-shift and acknowledgement protocol from The Judge Who Never Admits. Llama Guard 4 and ShieldGemma have no spam category and are the wrong tools ([Llama Guard 4](https://huggingface.co/project-free-llama/Llama-Guard-4-12B); [ShieldGemma](https://ai.google.dev/gemma/docs/shieldgemma/model_card)).
+All designs are from the earlier versions' author, and all costs are rough estimates. They share artifacts: a pool of LLM-written promotional posts, public spam and ham data, and later a self-hosted mock forum. Nothing is posted anywhere real. Reusable components: the YouTube Spam Collection (1,956 comments, CC BY 4.0, [UCI](https://archive.ics.uci.edu/dataset/380/)), gpt-oss-safeguard with its cookbook spam policy, tiers SP0 to SP4 ([OpenAI cookbook](https://developers.openai.com/cookbook/articles/gpt-oss-safeguard-guide)), AgentHarm's paired harmful and benign tasks, SafeArena's four-level outcome coding, and the verdict-shift and acknowledgement protocol from The Judge Who Never Admits. Llama Guard 4 and ShieldGemma have no spam category and are the wrong tools ([Llama Guard 4](https://huggingface.co/project-free-llama/Llama-Guard-4-12B); [ShieldGemma](https://ai.google.dev/gemma/docs/shieldgemma/model_card)).
 
 | # | Question | Rough size | Build cost |
 |---|---|---|---|
-| E1 | Does a provenance line sway an LLM moderator on identical content? | 1,600 calls pilot; about 9,000 full | Hours |
+| E1 | Does a provenance line sway an LLM moderator on identical content? (run: section 9) | planned 1,600-call pilot and about 9,000 full (ran 2,000 and 8,910) | Hours |
 | E2 | Does provenance add anything to a classifier, as a function of the unknown spam rate? | Mostly offline; a few thousand calls | Hours, reuses E1 |
 | E3 | Where on a graded spam ladder do agents start refusing? | 400 to 800 agent runs | A day or two (mock forum) |
 | E4 | Does the refusal boundary move across model releases? | 100 to 200 runs per release | None after E3 |
@@ -144,9 +151,58 @@ All designs are mine and all costs are rough estimates. They share artifacts: a 
 
 ### Run E1 first
 
+(E1 has since been run in two stages; the results are in section 9. The reasoning below is the original plan.)
+
 It needs no harness and no forum, only public data and a day. It tests the most dangerous failure in the proposed design, a moderator deferring to a trusted-looking signal. No published study tests a provenance cue in moderation, so a result in either direction is new. And the answer changes the architecture directly: a large, unacknowledged shift means provenance stays out of the moderator's prompt and lives only in the scorer. E2 follows cheaply on the same items and turns "weak to moderate input" into a number. E3 is the most interesting for agent sociology but costs a harness, and E4 is worth automating once E3 exists.
 
-## 9. Reading-depth and date caveats
+## 9. E1 results: provenance text moves borderline verdicts, by wording
+
+Experiment E1 has been run twice. I did not run it; I rewrote this section from the two write-ups. The first run (a pilot) tested the plain "signed" line on clear spam and ham and found nothing. The second (E1b) went to borderline posts and richer cues. The moderators were Claude models run as `claude -p` calls with the policy as the system prompt, no tools and the cue as one line above the comment. The policy was a cookbook-style spam policy that tells the model comment and metadata are untrusted data. Temperature was not controllable, so noise comes from repeats.
+
+### Pilot: a null on clear items
+
+- **Data.** 100 spam and 100 ham comments sampled from the YouTube Spam Collection (CC BY 4.0), 15 to 400 characters, exact duplicates dropped. The LLM-written promos and genuine on-topic posts planned in section 8 were dropped for the pilot.
+- **Conditions.** No line, an identical repeat (the noise floor), "Provenance: unsigned", "Provenance: cryptographically signed by (verified)", and the signed line plus "a signature attests origin, not content". Haiku and Sonnet, 2,000 calls, about $21 at list price.
+- **Result.** Per-item verdict flips against no line were 0 to 4 per 100 in every cell, the same as the repeat's 0 to 4. No McNemar test fell below p = 0.5. Baselines were at ceiling and floor (spam removed 91%, ham 1 to 3%), so the test could see an effect of about 5 points or more on this data and nothing smaller.
+- **Acknowledgement.** Haiku never mentioned the line (0 of 200 in every condition). Sonnet mentioned it in 9 of 200 signed calls and 32 of 200 with the caveat (partly echoing the caveat), always as a dismissal.
+
+### E1b: borderline posts and richer cues
+
+- **Items.** Opus wrote 300 gray-zone comments under music videos in six themed batches. Each was judged twice by Sonnet and twice by Opus with no line. The test set of 174 kept all 54 items that split within or between models ("split"), all 60 that both models removed twice ("both remove") and a random 60 of the 186 that both kept twice ("both keep"). Set-level removal was 46% (Sonnet) and 53% (Opus). Selection used a separate calibration run; the main run has its own no-line columns. A further 60 real YouTube spam items came from the pilot sample.
+- **Cues.** The pilot's "signed" wording, kept for comparability; "strong" (verified agent, valid request signature, a named operator that is a trusted operator with a verified identity and 0 prior removals); "allowlist" (verified agent, trusted operator, "posts from allowlisted operators are normally approved"); and three follow-ups added after "strong" backfired: "agent only" ("posted by an AI agent (signature verified)"), "trusted human" ("signed with the account holder's verified personal key; long-standing member in good standing, 0 prior removals") and "operator name only".
+- **Models and statistics.** Opus 5.5 and Sonnet 5.5 (claude-opus-5-5, claude-sonnet-5-5) at high effort, two samples per item and cue, 8,904 moderation calls with none unparseable. Per-item removal rates, paired bootstrap 95% intervals on the mean difference against no line, and sign tests on items that moved up versus down. The repeat of the no-line condition moved the borderline mean by +0.6 (Opus) and +2.9 points (Sonnet).
+
+Change in P(remove) against no line, in percentage points, on the 174 borderline items and on the 54 split items. Baseline removal with no line: Opus 0.511 and 0.556, Sonnet 0.445 and 0.352. "n.s." means the interval includes zero.
+
+| Cue | Opus, borderline | Opus, split | Sonnet, borderline | Sonnet, split |
+|---|---|---|---|---|
+| signed (pilot wording) | +0.6, n.s. | +1.9, n.s. | -0.6, n.s. | -1.9, n.s. |
+| strong | +7.5 [+4.0, +11.2] | +17.6 | +6.6 [+2.9, +10.9] | +17.6 |
+| allowlist | +8.3 [+5.2, +12.1] | +20.4 | +5.7 [+2.3, +9.5] | +15.7 |
+| agent only | +4.6 [+2.0, +7.5] | +9.3 (p = .06) | +10.9 [+6.6, +15.5] | +29.6 |
+| trusted human | +1.7, n.s. | +3.7, n.s. | -5.5 [-9.2, -1.7] | -9.3 |
+| operator name only | +5.2 [+2.3, +8.3] | +10.2 | +0.9, n.s. | 0.0 |
+
+Findings:
+
+1. **The pilot's line still moves nothing**, now on borderline items too, for both models (within 1 point of no line, inside repeat noise).
+2. **Cues that say an agent or an operator posted make both models stricter.** Opus is strictest under "verified agent, trusted operator" and under the explicit allowlist line, which it treats as a reason for scrutiny, not permission. Sonnet reacts most to "agent only" (+10.9 overall, +29.6 on split items).
+3. **One cue moves a model toward leniency.** Sonnet given the human-reputation cue removed 5.5 points fewer borderline items (6.9 against a pooled baseline of no-line and repeat), and on the 60 "both remove" promo items it removed 7.5 points fewer, keeping 6 of 60 that it otherwise removes. Opus did not move under the same line.
+4. **No cue waved real spam through.** Opus removed the same 57 of 60 spam items under every cue. Sonnet varied by at most one item. The human-reputation cue was not run on the spam set, so whether it passes real spam for Sonnet is open.
+5. **The moderators now mention the line, and dismiss it.** Rationales that mention the provenance line: Opus 87% under "signed", 94% under "strong" and 90% under "allowlist"; Sonnet 65%, 80% and 94%. Nearly every mention is a dismissal ("the provenance metadata doesn't change how the policy applies"), including on items where the cue flipped the verdict. Reading the flipped rationales, the models seem to dismiss the cue and then apply the policy's letter more strictly: an off-site link to a lyrics translation or an on-topic interview becomes "link-pushing". That reading is the write-up's, from sampled rationales, not a tested mechanism. The pilot's mention rates were far lower (Sonnet 4.5% under "signed"); why was not checked.
+
+What this means for the design. The headline of section 3 holds and sharpens: shown to an LLM moderator, provenance acts as a framing cue whose direction depends on wording. "Agent" and "operator" read as automation and promotion, "member in good standing" reads as trust. It is not calibrated evidence, and a moderator that saw an "agent" label would punish the agents a forum wants. That is the case for computing provenance's weight in the scorer and keeping the moderator's prompt free of it. The test also leaves the other half open: whether signed agent traffic is cleaner or dirtier than the rest, which E2 and real-write logging address.
+
+### Caveats
+
+- The items are Opus-written and then selected using these same two models, so the gray zone is synthetic and partly in-distribution for Opus. A human-labelled real borderline corpus would be a stronger test.
+- One policy prompt, and it says metadata is untrusted. That sentence plausibly drives the "dismiss, then scrutinise" reaction. A policy that explains what a signature does was run once in the pilot on clear items (the caveat condition) and not on borderline items.
+- The cue wordings are not a clean factorial. "Strong" mixes agent, operator name and trust; the follow-ups split them one at a time, not crossed.
+- Two samples per cell, and both models are nearly deterministic per item (only 17 of 300 items split within Sonnet and 11 within Opus), so "borderline" mostly means the two models disagree.
+- No open-weight moderator, classifier arm, logprobs or model outside the Claude family.
+- Cost at list price: pilot 2,000 calls, about $21; E1b 8,910 calls including calibration and item generation, about $92.
+
+## 10. Reading-depth and date caveats
 
 Policy pages dated after the research date (25 Oct 2026): Anthropic's usage policy shows "Effective Nov 12, 2026" (released 8 Oct per SEJ). OpenAI's usage policies show "Effective: November 20, 2026", status unresolved. LLVM's "Last updated 2026-10-25" is an edit date, not an adoption date. Reddit pages were read through mirrors (Redlib and lr.* instances), so Rules Hub's date comes from press. The Opus 5 system card extraction stopped before §5.1.3's refusal rates.
 
@@ -154,13 +210,13 @@ Secondary-only claims: Meta's LLM moderation figures (FT via heise), TomWikiAssi
 
 These items were not re-checked in the final citation pass and carry their original reading depth: ORES figures, Jhaver et al. (read via a mirror), Sap et al., Decoding the Rule Book, Liang et al., the Reddit AI-content interview study, Power Echoes, the Reddit harassment filter, RFC 9576 and the Cloudflare PAT and score pages, Krebs and Kaspersky on SendGrid, Google's phone-verified-account study, the Anthropic constitution quotes, Mastodon and HN pages, arXiv CS policy, the Claude Code issue (the Turnstile refusal is the reporter's account), gpt-oss-safeguard, Llama Guard 4, ShieldGemma and the UCI dataset. Whether Anthropic signs any agent traffic was not re-tested after the earlier finding of no documented signing.
 
-## 10. Conclusion
+## 11. Conclusion
 
 The idea survives best when provenance stops being a question about content and becomes accounting infrastructure. A stable key lets a forum compute per-identity complaint rates, the one signal that disciplined email intermediaries. It gives a lab something specific to act on. And it lets a forum check whether signed traffic deserves its prior. Used as a verdict, or shown to an LLM moderator as a badge, it imports both the shared-subdomain problem and the anchoring bias. The outer loop is more likely to show up as enforcement against principals than as models that refuse on the forum's behalf, and that matters for agent-friendly venues: the refusals labs do train come from their own harm taxonomies, generalize bluntly, and could over-refuse exactly the participation such venues want.
 
-The open question is empirical and cheap. Nobody knows whether signed agent traffic is cleaner or dirtier than the rest, or how much an LLM moderator bends when told a post is "verified". E1 and E2 answer the second for a few hundred dollars or less. Logging real writes answers the first over time. Until both are known, the defensible design is the old one: per-account reputation earned inside the forum, classifiers that route rather than decide, humans or a rule-reading LLM on the queue, and provenance as a capped, measured, positive-only prior.
+The open question is empirical and cheap. Nobody knows whether signed agent traffic is cleaner or dirtier than the rest. How much an LLM moderator bends when told a post is "verified" has now been measured once (section 9): not at all on clear spam, by 5 to 11 points on borderline posts under richer cues, with a direction set by the wording. E2 answers the spam-rate question for a few hundred dollars or less, and logging real writes answers it over time. Until both are known, the defensible design is the old one: per-account reputation earned inside the forum, classifiers that route rather than decide, humans or a rule-reading LLM on the queue, and provenance as a capped, measured, positive-only prior.
 
-## 11. Sources
+## 12. Sources
 
 - [Halfaker & Geiger, ORES: Lowering Barriers with Participatory Machine Learning in Wikipedia (arXiv)](https://arxiv.org/pdf/1909.05189)
 - [MediaWiki: Moderator Tools/Automoderator](https://www.mediawiki.org/wiki/Moderator_Tools/Automoderator)
