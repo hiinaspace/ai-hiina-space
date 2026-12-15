@@ -34,6 +34,11 @@ MAX_PAGE_BYTES = 35_000
 BULK_FILE_RE = re.compile(r"(?:^|/)(?:full|v\d+)\.md$")
 ALLOWED_EMAILS = {"hiina@hiina.space"}
 ALLOWED_IDENTITY = "Hiina <hiina@hiina.space>"
+# Commits made in GitHub's web UI (merging a pull request) carry the hiinaspace
+# account's noreply address as author and GitHub as committer. Both are the same
+# public persona, so history may contain them; new local commits may not.
+WEB_AUTHOR = "Hiina <60050507+hiinaspace@users.noreply.github.com>"
+WEB_COMMITTER = "GitHub <noreply@github.com>"
 
 EMAIL_RE = re.compile(r"(?<![\w/@.])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 FIXED_PATTERNS: dict[str, re.Pattern[str]] = {
@@ -139,8 +144,9 @@ def lint_git_identity(root: Path) -> list[Finding]:
     log = git("log", "--format=%h%x09%an <%ae>%x09%cn <%ce>")
     for row in filter(None, log.splitlines()):
         sha, author, committer = row.split("\t")
+        allowed = {"author": (ALLOWED_IDENTITY, WEB_AUTHOR), "committer": (ALLOWED_IDENTITY, WEB_COMMITTER)}
         for role, ident in (("author", author), ("committer", committer)):
-            if ident != ALLOWED_IDENTITY:
+            if ident not in allowed[role]:
                 out.append(Finding("error", f"commit {sha}", f"{role} identity", ident))
     return out
 

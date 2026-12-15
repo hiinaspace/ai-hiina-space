@@ -30,3 +30,27 @@ def test_paths_ips_and_private_links():
 def test_second_person_is_warning_only():
     found = pl.lint_text("x", "runs on your homelab", DENY)
     assert [f.level for f in found] == ["warn"]
+
+
+def test_git_identity_allows_github_web_merges(monkeypatch, tmp_path):
+    import subprocess
+    hiina = "Hiina <hiina@hiina.space>"
+    web = "Hiina <60050507+hiinaspace@users.noreply.github.com>\tGitHub <noreply@github.com>"
+    log = {"ok": f"a1\t{hiina}\t{hiina}\nb2\t{web}",
+           "bad": f"c3\tSomeone <someone@example.com>\tGitHub <noreply@github.com>"}
+    state = {"log": "ok"}
+
+    def fake_run(cmd, **kw):
+        if cmd[3:5] == ["config", "user.name"]:
+            out = "Hiina"
+        elif cmd[3:5] == ["config", "user.email"]:
+            out = "hiina@hiina.space"
+        else:
+            out = log[state["log"]]
+        return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
+
+    monkeypatch.setattr(pl.subprocess, "run", fake_run)
+    assert pl.lint_git_identity(tmp_path) == []
+    state["log"] = "bad"
+    found = pl.lint_git_identity(tmp_path)
+    assert len(found) == 1 and "someone@example.com" in str(found[0])
