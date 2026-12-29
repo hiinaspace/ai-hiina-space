@@ -30,3 +30,13 @@ def test_older_versions_lists_superseded_frozen_files(tmp_path, monkeypatch):
         (d / name).write_text("x")
     rep = SimpleNamespace(path="reports/x", meta={"version": 3})
     assert build.older_versions(rep) == [1, 2]  # ty: ignore[invalid-argument-type]
+
+
+def test_index_lists_every_report_but_summarizes_only_the_newest() -> None:
+    reports = build.reports_by_date(build.load_sources())
+    index = build.build_index(reports)
+    assert all(r.md_url in index for r in reports)
+    assert index.count(" — ") >= build.SUMMARIZED_REPORTS
+    assert build.report_line(reports[0]) in index
+    assert build.report_line(reports[-1]) not in index
+    assert build.report_line(reports[-1]) not in build.build_recent(reports)

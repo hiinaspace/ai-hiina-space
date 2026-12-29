@@ -41,6 +41,8 @@ CONTENT = ROOT / "content"
 DIST = ROOT / "dist"
 BASE = "https://ai.hiina.space"
 INDEX_URL = f"{BASE}/index.md"
+# Newest reports listed with takeaways on index.md and recent.md.
+SUMMARIZED_REPORTS = 20
 POINTER = f"Index of everything on this site: {INDEX_URL}"
 REPO_URL = "https://github.com/hiinaspace/ai-hiina-space"
 CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=yes"
@@ -335,9 +337,26 @@ def report_line(rep: Source) -> str:
     )
 
 
+def title_line(rep: Source) -> str:
+    return f"- [{rep.title}]({rep.md_url})"
+
+
 def build_index(sources: list[Source]) -> str:
+    """Every report, but only the newest carry a takeaway: the page has a size limit."""
+    reports = reports_by_date(sources)
+    newest, older = reports[:SUMMARIZED_REPORTS], reports[SUMMARIZED_REPORTS:]
     out = ["# ai.hiina.space", "", SITE_BLURB, "", "## Reports", ""]
-    out += [report_line(r) for r in reports_by_date(sources)]
+    out += [report_line(r) for r in newest]
+    if older:
+        out += [
+            "",
+            "## Older reports",
+            "",
+            "Titles only. Each report opens with its takeaway, and the topic pages "
+            "under Navigate list takeaways by subject.",
+            "",
+        ]
+        out += [title_line(r) for r in older]
     out += ["", "## Navigate", ""]
     out += [
         f"- Recently added or updated: {BASE}/recent.md (Atom: {BASE}/feed.xml)",
@@ -372,7 +391,8 @@ def build_index(sources: list[Source]) -> str:
 
 def build_recent(sources: list[Source]) -> str:
     out = [f"{POINTER}", "", "# Recently added or updated", ""]
-    out += [report_line(r) for r in reports_by_date(sources)]
+    out += [report_line(r) for r in reports_by_date(sources)[:SUMMARIZED_REPORTS]]
+    out += ["", f"All reports: {INDEX_URL}"]
     return "\n".join(out) + "\n"
 
 
