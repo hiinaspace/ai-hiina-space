@@ -33,7 +33,7 @@ def test_unusable_reply_is_retried_then_held_with_the_reply(monkeypatch, bad):
     asked = replies(monkeypatch, bad, GOOD)
     assert call().verdict == "pass"
     assert len(asked) == 2
-    replies(monkeypatch, bad, bad)
+    replies(monkeypatch, *[bad] * pq.REPLY_ATTEMPTS)
     with pytest.raises(pq.Hold) as e:
         call()
     assert bad in str(e.value)

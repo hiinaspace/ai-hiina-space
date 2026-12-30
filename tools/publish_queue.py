@@ -46,9 +46,17 @@ JSON_BLOCK_RE = re.compile(r"```json\s*\n(.*?)\n```", re.S)
 MAX_FIX_ROUNDS = 2
 REVIEW_TIMEOUT_S = 240  # a healthy review takes 20 to 90 s; a stalled call never recovers
 REVIEW_ATTEMPTS = 3
-REPLY_ATTEMPTS = 2
+REPLY_ATTEMPTS = 3
 BUDGET_S = 60 * 60  # stop starting new drafts after this; the rest wait for the next run
 IDENTITY = ["-c", "user.name=Hiina", "-c", "user.email=hiina@hiina.space"]
+
+# Replaces Claude Code's own system prompt. Under that one the reviewer, which has no
+# tools, sometimes wrote imaginary tool calls until it ran out (2026-12-30).
+REVIEW_SYSTEM = (
+    "You review drafts for publication. You have no tools and cannot run commands or open "
+    "files: everything you need is in the message. Reply once, in plain text, ending with "
+    "the JSON block the message asks for."
+)
 
 REVIEW_PROMPT = """You are the publication reviewer for ai.hiina.space. Apply the policy
 below to the PUBLIC DRAFT. The ORIGINAL, if given, is the private version it was redacted from;
@@ -138,7 +146,7 @@ def parse_verdict(text: str) -> dict:
 
 
 def review(slug: str, draft: str, notes: str, original: str, policy: str, model: str) -> Review:
-    """Review a draft, asking once more when the reply has no usable verdict."""
+    """Review a draft, asking again when the reply has no usable verdict."""
     for attempt in range(1, REPLY_ATTEMPTS + 1):
         text, models = ask_reviewer(slug, draft, notes, original, policy, model)
         try:
@@ -177,6 +185,8 @@ def ask_reviewer(
         "--strict-mcp-config",
         "--max-turns",
         "2",
+        "--system-prompt",
+        REVIEW_SYSTEM,
     ]
     for attempt in range(1, REVIEW_ATTEMPTS + 1):
         try:
