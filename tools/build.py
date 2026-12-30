@@ -30,6 +30,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -41,11 +42,29 @@ CONTENT = ROOT / "content"
 DIST = ROOT / "dist"
 BASE = "https://ai.hiina.space"
 INDEX_URL = f"{BASE}/index.md"
-# Newest reports listed with takeaways on index.md and recent.md.
-SUMMARIZED_REPORTS = 20
+RECENT_REPORTS = 20  # listed on recent.md
+# One short line and a theme per report, for the index. New reports carry `theme` and
+# `index-line` in their own frontmatter; this file covers the ones published before that.
+INDEX_LINES = CONTENT / "index-lines.yaml"
+INDEX_LINE_MAX = 160
+THEMES = {
+    "running-agents": "Running coding agents",
+    "agent-research": "How agents search and do research",
+    "llm-behaviour": "How language models behave",
+    "vr-vrchat": "VR and VRChat",
+    "games": "Games and game design",
+    "animation-graphics": "Animation, comics, cloth and graphics",
+    "audio-video-music": "Audio, video and music",
+    "self-hosting-publishing": "Self-hosting, publishing and sharing software",
+    "learning-people": "Learning, translation, and people with AI",
+}
 POINTER = f"Index of everything on this site: {INDEX_URL}"
 REPO_URL = "https://github.com/hiinaspace/ai-hiina-space"
+RAW_URL = "https://raw.githubusercontent.com/hiinaspace/ai-hiina-space/main"
+README_MARKS = ("<!-- report index: written by tools/build.py -->", "<!-- end report index -->")
 CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=yes"
+# Public by design: IndexNow checks that this file is served from the site.
+INDEXNOW_KEY = "ai-hiina-space-indexnow"
 LICENSE_LINE = "Text licensed CC BY 4.0 (attribution: Hiina, ai.hiina.space)."
 # Claude Code's WebFetch passed ~39.4K characters verbatim in the phase 0 test.
 SPLIT_BYTES = 30_000
@@ -212,6 +231,7 @@ def report_header(rep: Source, full_bytes: int | None) -> str:
         ("model", "Model"),
         ("run", "Run"),
         ("sources-through", "Sources through"),
+        ("fact-check", "Fact check"),
     ):
         if key in m:
             lines.append(f"- {label}: {fmt(m[key])}")
@@ -289,7 +309,7 @@ def render_page(page: Source) -> str:
     return frontmatter(page.meta) + f"{POINTER}\n\n# {page.title}\n\n{body}{FOOTER}"
 
 
-def pandoc_html(markdown: str, title: str, md_url: str) -> str:
+def pandoc_html(markdown: str, title: str, md_url: str, description: str = "") -> str:
     frag = subprocess.run(
         ["pandoc", "--from=gfm-raw_html+yaml_metadata_block", "--to=html5"],
         input=markdown,
@@ -297,16 +317,24 @@ def pandoc_html(markdown: str, title: str, md_url: str) -> str:
         text=True,
         check=True,
     ).stdout
-    return html_shell(title, frag, md_url)
+    return html_shell(title, frag, md_url, description)
 
 
-def html_shell(title: str, frag: str, md_url: str) -> str:
+def html_url(md_url: str) -> str:
+    return f"{BASE}/" if md_url == INDEX_URL else md_url.removesuffix(".md") + "/"
+
+
+def html_shell(title: str, frag: str, md_url: str, description: str = "") -> str:
     t = html.escape(title)
     u = html.escape(md_url)
+    about = (
+        f'<meta name=description content="{html.escape(description)}">' if description else ""
+    )
     return (
         "<!doctype html>\n<html lang=en><head><meta charset=utf-8>"
         '<meta name=viewport content="width=device-width,initial-scale=1">'
-        f"<title>{t}</title>"
+        f"<title>{t}</title>{about}"
+        f'<link rel=canonical href="{html.escape(html_url(md_url))}">'
         f'<link rel=alternate type="text/markdown" href="{u}">'
         f'<link rel=alternate type="application/atom+xml" href="{BASE}/feed.xml">'
         f"<style>{CSS}</style></head><body>\n"
@@ -324,46 +352,101 @@ def reports_by_date(sources: list[Source]) -> list[Source]:
 
 def all_topics(sources: list[Source]) -> dict[str, list[Source]]:
     topics: dict[str, list[Source]] = {}
+    lines = index_lines()
     for rep in reports_by_date(sources):
-        for t in rep.meta["topics"]:
+        extra = lines.get(rep.slug, {}).get("extra-topics", [])
+        for t in dict.fromkeys([*rep.meta["topics"], *extra]):
             topics.setdefault(str(t), []).append(rep)
     return dict(sorted(topics.items()))
 
 
-def report_line(rep: Source) -> str:
+def index_lines() -> dict[str, dict]:
+    if not INDEX_LINES.is_file():
+        return {}
+    return yaml.safe_load(INDEX_LINES.read_text(encoding="utf-8")) or {}
+
+
+def index_entry(rep: Source, lines: dict[str, dict]) -> tuple[str | None, str | None]:
+    """(theme, line) for the index; the report's own frontmatter wins."""
+    side = lines.get(rep.slug, {})
+    return rep.meta.get("theme") or side.get("theme"), (
+        rep.meta.get("index-line") or side.get("line")
+    )
+
+
+def report_line(rep: Source, lines: dict[str, dict]) -> str:
     return (
-        f"- [{rep.title}]({rep.md_url}) — {rep.meta['takeaway']} "
+        f"- [{rep.title}]({rep.md_url}): {index_entry(rep, lines)[1]} "
         f"(v{rep.meta['version']}, {rep.updated})"
     )
 
 
-def title_line(rep: Source) -> str:
-    return f"- [{rep.title}]({rep.md_url})"
+def themed_reports(sources: list[Source], url: Callable[[Source], str]) -> list[str]:
+    """Every report under its theme, newest first, with its index line."""
+    lines = index_lines()
+    groups: dict[str, list[str]] = {t: [] for t in THEMES}
+    for rep in reports_by_date(sources):
+        theme, line = index_entry(rep, lines)
+        if theme not in groups or not line:
+            raise ValueError(
+                f"{rep.slug}: needs `theme` (one of {', '.join(THEMES)}) and `index-line` "
+                f"in its frontmatter; got theme {theme!r}, line {line!r}"
+            )
+        if len(line) > INDEX_LINE_MAX:
+            raise ValueError(f"{rep.slug}: index-line is {len(line)} > {INDEX_LINE_MAX} chars")
+        groups[theme].append(f"- [{rep.title}]({url(rep)}): {line}")
+    out = []
+    for theme, items in groups.items():
+        if items:
+            out += [f"### {THEMES[theme]}", "", *items, ""]
+    return out
+
+
+def readme_index(sources: list[Source]) -> str:
+    """The report list for README.md. Links stay on GitHub, for tools that can open
+    GitHub but not this site."""
+    return "\n".join(
+        [
+            README_MARKS[0],
+            "",
+            "Each line is the finding, with its main limit in brackets.",
+            "",
+            *themed_reports(sources, lambda r: f"{RAW_URL}/content/{r.path}.md"),
+            README_MARKS[1],
+        ]
+    )
+
+
+def write_readme(sources: list[Source]) -> None:
+    path = ROOT / "README.md"
+    text = path.read_text(encoding="utf-8")
+    start, end = text.index(README_MARKS[0]), text.index(README_MARKS[1])
+    new = text[:start] + readme_index(sources) + text[end + len(README_MARKS[1]) :]
+    if new != text:
+        path.write_text(new, encoding="utf-8")
 
 
 def build_index(sources: list[Source]) -> str:
-    """Every report, but only the newest carry a takeaway: the page has a size limit."""
-    reports = reports_by_date(sources)
-    newest, older = reports[:SUMMARIZED_REPORTS], reports[SUMMARIZED_REPORTS:]
-    out = ["# ai.hiina.space", "", SITE_BLURB, "", "## Reports", ""]
-    out += [report_line(r) for r in newest]
-    if older:
-        out += [
-            "",
-            "## Older reports",
-            "",
-            "Titles only. Each report opens with its takeaway, and the topic pages "
-            "under Navigate list takeaways by subject.",
-            "",
-        ]
-        out += [title_line(r) for r in older]
-    out += ["", "## Navigate", ""]
+    out = [
+        "# ai.hiina.space",
+        "",
+        SITE_BLURB,
+        "",
+        "## Reports",
+        "",
+        "Each line is the finding, with its main limit in brackets.",
+        "",
+        *themed_reports(sources, lambda r: r.md_url),
+    ]
+    out += ["## Navigate", ""]
     out += [
         f"- Recently added or updated: {BASE}/recent.md (Atom: {BASE}/feed.xml)",
+        f"- If a tool can open GitHub but not this site: {RAW_URL}/README.md lists every "
+        "report with GitHub links.",
         f"- How this site is produced and what it leaves out: {BASE}/about.md",
     ]
     if TOPIC_PAGES:
-        out.append("- Topics: " + ", ".join(topic_link(t) for t in sorted(TOPIC_PAGES)))
+        out.append(f"- Finer topics ({len(TOPIC_PAGES)}): {BASE}/topics.md")
     out += [
         "",
         "## Bulk access",
@@ -391,19 +474,29 @@ def build_index(sources: list[Source]) -> str:
 
 def build_recent(sources: list[Source]) -> str:
     out = [f"{POINTER}", "", "# Recently added or updated", ""]
-    out += [report_line(r) for r in reports_by_date(sources)[:SUMMARIZED_REPORTS]]
+    out += [report_line(r, index_lines()) for r in reports_by_date(sources)[:RECENT_REPORTS]]
     out += ["", f"All reports: {INDEX_URL}"]
+    return "\n".join(out) + "\n"
+
+
+def build_topics(sources: list[Source]) -> str:
+    out = [POINTER, "", "# Topics", ""]
+    out += [
+        f"- {topic_link(t)}: {len(reps)} reports"
+        for t, reps in all_topics(sources).items()
+        if t in TOPIC_PAGES
+    ]
     return "\n".join(out) + "\n"
 
 
 def build_topic(topic: str, reports: list[Source]) -> str:
     out = [f"{POINTER}", "", f"# Topic: {topic}", ""]
-    out += [report_line(r) for r in reports]
+    out += [report_line(r, index_lines()) for r in reports]
     return "\n".join(out) + "\n"
 
 
 def build_feed(sources: list[Source], built: str) -> str:
-    entries = []
+    entries, lines = [], index_lines()
     for rep in reports_by_date(sources):
         entries.append(
             "<entry>"
@@ -411,7 +504,7 @@ def build_feed(sources: list[Source], built: str) -> str:
             f'<link href="{html.escape(rep.md_url)}"/>'
             f"<id>{html.escape(rep.md_url)}#v{rep.meta['version']}</id>"
             f"<updated>{rep.updated}T00:00:00Z</updated>"
-            f"<summary>{html.escape(str(rep.meta['takeaway']))}</summary>"
+            f"<summary>{html.escape(str(index_entry(rep, lines)[1]))}</summary>"
             "</entry>"
         )
     return (
@@ -507,15 +600,19 @@ def older_versions(rep: Source) -> list[int]:
 class Site:
     def __init__(self) -> None:
         self.md_files: list[str] = []
-        self.urls: list[str] = [f"{BASE}/", INDEX_URL]
+        # For the sitemap: search engines get the HTML pages, each linking its Markdown.
+        self.urls: list[str] = [f"{BASE}/"]
 
-    def page(self, path: str, md: str, title: str, html_too: bool = True) -> None:
+    def page(
+        self, path: str, md: str, title: str, html_too: bool = True, description: str = ""
+    ) -> None:
         """Write `<path>.md` and, unless suppressed, its HTML twin `<path>/index.html`."""
         write(f"{path}.md", md)
         self.md_files.append(f"{path}.md")
-        self.urls.append(f"{BASE}/{path}.md")
         if html_too:
-            write(f"{path}/index.html", pandoc_html(md, title, f"{BASE}/{path}.md"))
+            write(
+                f"{path}/index.html", pandoc_html(md, title, f"{BASE}/{path}.md", description)
+            )
             self.urls.append(f"{BASE}/{path}/")
 
 
@@ -550,25 +647,35 @@ def build() -> list[Source]:
             )
         lede, sections = split_sections(strip_leading_h1(src.body))
         if full_bytes <= SPLIT_BYTES or len(sections) < 2:
-            site.page(src.path, full, src.title)
+            site.page(
+                src.path, full, src.title, description=str(index_entry(src, index_lines())[1])
+            )
             continue
         site.page(f"{src.path}/full", full, src.title, html_too=False)
-        site.page(src.path, render_report_overview(src, lede, sections, full_bytes), src.title)
+        site.page(
+            src.path,
+            render_report_overview(src, lede, sections, full_bytes),
+            src.title,
+            description=str(index_entry(src, index_lines())[1]),
+        )
         for i, s in enumerate(sections):
             site.page(
                 s.path(src), render_section(src, sections, i), f"{src.title}: {s.heading}"
             )
 
     site.page("recent", build_recent(sources), "Recently added or updated")
+    site.page("topics", build_topics(sources), "Topics")
     for topic, reps in all_topics(sources).items():
         if topic in TOPIC_PAGES:
             site.page(f"topics/{topic}", build_topic(topic, reps), f"Topic: {topic}")
 
+    write_readme(sources)
     index_md = build_index(sources)
     write("index.md", index_md)
     write("llms.txt", index_md)
     site.md_files.append("index.md")
-    write("index.html", pandoc_html(index_md, "ai.hiina.space", INDEX_URL))
+    write("index.html", pandoc_html(index_md, "ai.hiina.space", INDEX_URL, SITE_BLURB))
+    write(f"{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
     write(
         "404.html",
         html_shell(

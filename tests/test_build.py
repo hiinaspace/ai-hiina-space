@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import pytest
+
 import build
 
 
@@ -32,11 +34,29 @@ def test_older_versions_lists_superseded_frozen_files(tmp_path, monkeypatch):
     assert build.older_versions(rep) == [1, 2]  # ty: ignore[invalid-argument-type]
 
 
-def test_index_lists_every_report_but_summarizes_only_the_newest() -> None:
+def report(slug, **meta):
+    base = {"title": slug.title(), "updated": "2026-12-29", "version": 1, "topics": ["a"]}
+    return build.Source(build.ROOT, base | meta, "", "reports", slug)
+
+
+def test_every_report_is_on_both_indexes_with_its_line() -> None:
     reports = build.reports_by_date(build.load_sources())
-    index = build.build_index(reports)
-    assert all(r.md_url in index for r in reports)
-    assert index.count(" — ") >= build.SUMMARIZED_REPORTS
-    assert build.report_line(reports[0]) in index
-    assert build.report_line(reports[-1]) not in index
-    assert build.report_line(reports[-1]) not in build.build_recent(reports)
+    index, readme = build.build_index(reports), build.readme_index(reports)
+    lines = build.index_lines()
+    for r in reports:
+        line = build.index_entry(r, lines)[1]
+        assert f"]({r.md_url}): {line}" in index
+        assert f"]({build.RAW_URL}/content/{r.path}.md): {line}" in readme
+    assert build.BASE + "/reports" not in readme  # for tools that can't open the site
+
+
+def test_frontmatter_line_wins_and_missing_or_long_lines_fail() -> None:
+    good = report("new", theme="games", **{"index-line": "Found it (one run)."})
+    assert "Found it (one run)." in "\n".join(build.themed_reports([good], lambda r: "u"))
+    for bad in (report("x"), report("x", theme="nope", **{"index-line": "y"})):
+        with pytest.raises(ValueError, match="x: needs `theme`"):
+            build.themed_reports([bad], lambda r: "u")
+    with pytest.raises(ValueError, match="161 > 160"):
+        build.themed_reports(
+            [report("x", theme="games", **{"index-line": "y" * 161})], lambda r: "u"
+        )

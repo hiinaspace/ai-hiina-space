@@ -28,9 +28,10 @@ DENYLIST_CANDIDATES = [Path(p) for p in [os.environ.get("AIHS_DENYLIST", "")] if
 ]
 SCAN_DIRS = ["content", "dist", "worker", "versions"]
 SCAN_TOP = ["README.md", "AGENTS.md", "LICENSE", "wrangler.jsonc"]
-TEXT_SUFFIXES = {".md", ".html", ".txt", ".xml", ".json", ".js", ".jsonc", ""}
+TEXT_SUFFIXES = {".md", ".yaml", ".html", ".txt", ".xml", ".json", ".js", ".jsonc", ""}
 # Fetch tools pass ~40K characters verbatim; whole-report files are exempt by name.
 MAX_PAGE_BYTES = 35_000
+WARN_PAGE_BYTES = 28_000  # index and topic pages grow with every report
 BULK_FILE_RE = re.compile(r"(?:^|/)(?:full|v\d+)\.md$")
 ALLOWED_EMAILS = {"hiina@hiina.space"}
 ALLOWED_IDENTITY = "Hiina <hiina@hiina.space>"
@@ -123,11 +124,18 @@ def lint_sizes(root: Path) -> list[Finding]:
     dist = root / "dist"
     if not dist.is_dir():
         return [Finding("error", "dist", "build", "dist/ missing; run tools/build.py")]
-    return [
-        Finding("error", str(p.relative_to(root)), "size", f"{p.stat().st_size} bytes")
-        for p in dist.rglob("*.md")
-        if p.stat().st_size > MAX_PAGE_BYTES and not BULK_FILE_RE.search(p.name)
-    ]
+    out = []
+    for p in dist.rglob("*.md"):
+        size, where = p.stat().st_size, str(p.relative_to(root))
+        if BULK_FILE_RE.search(p.name):
+            continue
+        if size > MAX_PAGE_BYTES:
+            out.append(Finding("error", where, "size", f"{size} bytes, max {MAX_PAGE_BYTES}"))
+        elif size > WARN_PAGE_BYTES and p.parent in (dist, dist / "topics"):
+            out.append(
+                Finding("warn", where, "size", f"{size} bytes, nearing {MAX_PAGE_BYTES}")
+            )
+    return out
 
 
 def lint_git_identity(root: Path) -> list[Finding]:
@@ -144,7 +152,10 @@ def lint_git_identity(root: Path) -> list[Finding]:
     log = git("log", "--format=%h%x09%an <%ae>%x09%cn <%ce>")
     for row in filter(None, log.splitlines()):
         sha, author, committer = row.split("\t")
-        allowed = {"author": (ALLOWED_IDENTITY, WEB_AUTHOR), "committer": (ALLOWED_IDENTITY, WEB_COMMITTER)}
+        allowed = {
+            "author": (ALLOWED_IDENTITY, WEB_AUTHOR),
+            "committer": (ALLOWED_IDENTITY, WEB_COMMITTER),
+        }
         for role, ident in (("author", author), ("committer", committer)):
             if ident not in allowed[role]:
                 out.append(Finding("error", f"commit {sha}", f"{role} identity", ident))
@@ -168,7 +179,7 @@ def run(root: Path = ROOT, check_git: bool = True) -> list[Finding]:
 
 def main(argv: list[str]) -> int:
     findings = run(check_git="--no-git" not in argv)
-    for f in findings:
+    for f in sorted(findings, key=lambda f: f.level != "error"):  # errors first
         print(f, file=sys.stderr)
     errors = sum(f.level == "error" for f in findings)
     warns = len(findings) - errors

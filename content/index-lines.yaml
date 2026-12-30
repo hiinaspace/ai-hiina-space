@@ -1,0 +1,270 @@
+# Index lines for reports published before 2026-12-30. Newer ones carry `theme` and
+# `index-line` in their own frontmatter. At most 160 characters: the finding, then its limit.
+a-lack-answer-is-terse-plain-english-not-a-secret-word:
+  theme: llm-behaviour
+  line: "The phrase cut Gemma-3-4B answers 71% (paper: 63%), but dearth, lax and lacking matched it (one model, one template, 100 questions)."
+agent-comic-and-manga-studios:
+  theme: animation-graphics
+  line: "Systems already split comic work into studio roles; no cold-reader critique loop on lettered pages was found (desk research, pilot not run)."
+agent-gm-grid-crawler-design:
+  theme: games
+  line: "Design where routine turns use no inference and improvised actions become priced, reusable rules; no such game found (bounded search, nothing built)."
+agent-readers:
+  theme: self-hosting-publishing
+  line: "Serve small static Markdown pages, a tarball and Markdown search; llms.txt is almost never fetched (desk research, format never tested on task success)."
+agent-self-assessment-overconfident-on-tasks-pessimistic-on-frontier:
+  theme: llm-behaviour
+  line: "Single-task success forecasts run 30 to 75 points high; underrating of AI's frontier rests on anecdotes (desk survey, mostly abstracts and snippets)."
+agent-static-site-publishing-options-and-token-design:
+  theme: self-hosting-publishing
+  line: "Cloudflare tokens can't be limited to agent-created sites, so put a publisher Worker over R2 in front and give agents a token for that (design only)."
+agent-transcript-search-query-failures:
+  theme: agent-research
+  line: "Exact-phrase matching left 45% of queries empty; any-word bm25 lifted top-10 recall from 29% to 83% (115 queries, one principal's transcripts)."
+agents-as-playtesters-before-the-first-friend:
+  theme: games
+  line: "A full playtest skill found known blockers in 4 of 7 runs, one line of advice in 3 of 7 (17-run backtest, revised skill untested, no friend tried it)."
+ai-enfeeblement-and-the-peter-principle:
+  theme: learning-people
+  line: "Tool-only fine-tuning cut a model's text-only math from 54.3 to 34.1; mixing in text traces kept it (literature review, proposed experiments not run)."
+ai-meditation-and-flow-steering:
+  theme: learning-people
+  line: "Success-direction steering has small published gains; in the one agent comparison it got +1.1% to DPO's +6.8% (literature review, nothing run)."
+ai-memory-palaces-and-superdidactic-ai:
+  theme: learning-people
+  line: "For project re-entry, own-words cues and stated intent beat memory palaces; AI tutoring gives 0.1 to 0.3 SD at scale (desk research, nothing built)."
+ai-moderators-and-provenance-signals:
+  theme: llm-behaviour
+  line: "Provenance text shifted Claude moderators' verdicts on borderline posts by wording, not on clear spam (synthetic items, Claude models only)."
+ai-timelines-model-exploration-without-llm-reasoning:
+  theme: llm-behaviour
+  line: "The AI Futures Model looks cheap enough (about 350 ms a run, repo's figure) for standard sensitivity and search methods (desk research, never run)."
+ai-use-in-vrchat-worlds-2026:
+  theme: vr-vrchat
+  line: "4.6% of public worlds made 1-23 December 2026 state AI use, against 0.4% in January to August (counts self-statements, not actual use; AI graders)."
+attention-is-the-bottleneck:
+  theme: learning-people
+  line: "Five tracker redesigns in four months point to the owner's attention on return as the limit (one user's history, rebuilt from logs, not measured)."
+cel-animation-author-the-timesheet-generate-only-drawings:
+  theme: animation-graphics
+  line: "No surveyed anime video generator outputs drawings plus a timesheet, so author timing separately with cel tools (desk survey, nothing run)."
+cel-era-anime-light-effects-mattes-and-exposures:
+  theme: animation-graphics
+  line: "Glow was mostly painted on cels, with masked extra exposures the exception; no mecha mono-eye recipe was found (web research, unreviewed)."
+cel-era-dangerous-light-technique-notes:
+  theme: animation-graphics
+  line: "Glow was a second exposure through a black mask; glows tracking a character needed frame-matched masks, the hard case (web research, unverified)."
+cel-era-komorebi-dappled-light-techniques:
+  theme: animation-graphics
+  line: "Four cel and mask setups for dappled light in the camera stage; how the dapples were moved is undocumented (web research, no film frames checked)."
+ci-test-tactics-rust-workspace-agent-committers:
+  theme: running-agents
+  line: "For one 7-CPU runner and agent committers: nextest, a PR and nightly test split, scripted path gating; no ML test selection (desk research, unmeasured)."
+clip-fitting-under-a-size-limit:
+  theme: audio-video-music
+  line: "An exact dynamic program, about 150,000 evaluations for 6 clips; SVT-VP9 needed 52-95% more bits than libvpx (one 3-second slice, single runs)."
+coherence-tricks-for-llm-forecasts-had-nothing-to-correct:
+  theme: llm-behaviour
+  line: "In one study, forcing probabilities to agree cut Brier 2.8% vs 6.6% for averaging ten runs; Opus 5.5 was already exact on small worlds (13 calls, one model)."
+containing-processes-agents-start:
+  theme: running-agents
+  line: "Agent cleanups miss grandchildren (4 cores burned for nearly 3 days); run each command in a systemd scope with a time limit (Linux; tool unpublished)."
+content-addressing-learned-circuits-prior-art-and-probe:
+  theme: llm-behaviour
+  line: "Routing and lookup are well covered; a Pythia-70m address probe matched 12 of 12, as did just picking the same depth (inconclusive; snippet-based survey)."
+cross-provider-research-search-trials:
+  theme: agent-research
+  line: "A second search provider and scratch space changed no conclusion; a verifier per research facet changed about five claims (three cases, not a measured result)."
+dice-throws-remember-vertical-spin:
+  theme: games
+  line: "One irregular die lands 2 or 12 twice as often spun vertically as slid at the lowest bounce, 1.16x at the highest tested (simulation only, one shape)."
+disk-budgets-and-ballast-for-coding-agents:
+  theme: running-agents
+  line: "A 10 GiB ballast file auto-released twice in three weeks with no root needed; a hook tells agents when their project is over budget (one laptop's record)."
+firefox-openxr-pooled-xrview-stale-projection:
+  theme: vr-vrchat
+  line: "Gecko's XRView::Update assigns before comparing; a one-line fix took 74 field-of-view mismatches to 0 (patched Linux Firefox 161 only; upstream unchecked)."
+friend-group-tv-channel-playout:
+  theme: self-hosting-publishing
+  line: "ErsatzTV Next stops a channel after 90 s with no viewers and can ask an HTTP service what plays next (from source and docs; nothing installed or run)."
+  extra-topics:
+  - self-hosting
+game-design-knowledge-map-and-tests:
+  theme: games
+  line: "Web experiments with up to 45,000 players undercut common beliefs on flow, tutorials and side goals; agents predict difficulty, not fun (desk research)."
+gloomhaven-tactical-geometry:
+  theme: games
+  line: "No solver or state-space study found; one extra card moved a bot's win rate from 24% to 58% in a prototype (not real Gloomhaven; mostly desk research)."
+gltf-marked-up-worlds-format-probe:
+  theme: vr-vrchat
+  line: "A small glTF extension loaded spawns and seats at runtime in Godot 4.7, but name suffixes like -col do nothing (throwaway probe; not tried in an export)."
+hand-driven-vr-locomotion-and-mounts:
+  theme: vr-vrchat
+  line: "Surveys 17 mechanics and proposes 6 prototypes; no polished VR wheelchair racer or hand-cranked vehicle turned up (shallow searches, nothing built)."
+how-virtual-tabletops-package-a-whole-board-game:
+  theme: games
+  line: "A dozen tabletop engines reduce a game to images, piece definitions and a setup; no card format surveyed carries piece states (docs only, nothing run)."
+humanize-in-the-synth-or-in-the-daw:
+  theme: audio-video-music
+  line: "A blind listener heard player-like input fix a samey bass as well as synth randomness, at 3.0 vs 6.2 dB variation (one listener, three takes)."
+  extra-topics:
+  - audio
+inside-the-frame-how-a-model-takes-a-task:
+  theme: llm-behaviour
+  line: "A false premise sentence in a handoff note survived 89 of 90 calls, with a change recorded in only 7 (small one-task experiments; some claims later corrected)."
+jp-learning-and-anki-tooling:
+  theme: learning-people
+  line: "A staged plan for Anki fixes, a shared learner model and hint-first glossing for anime, games and visual novels (plan only; nothing built or changed)."
+keeping-secrets-out-of-agent-transcripts:
+  theme: running-agents
+  line: "A PostToolUse hook swaps gitleaks findings in tool output for placeholders; failing commands and hook timeouts slip through (README behaviour, not rerun)."
+knit-cuff-edge-and-rib-join-construction:
+  theme: animation-graphics
+  line: "The bar where stockinette meets rib is real purl bumps, damped by rib needles 2-3 sizes smaller; try shorter loops in simulation (web research, untested)."
+knit-garment-pose-change-by-collider-animation:
+  theme: animation-graphics
+  line: "Commercial cloth tools change pose by moving joints slowly under live simulation; plan a 4-8 s T-to-A arm lowering (desk research, plan not run)."
+libvpx-vp9-two-pass-speedup-for-a-size-fitting-tool:
+  theme: audio-video-music
+  line: "43% less wall time with near-identical output, 50% with four search shortcuts at 0.03 dB cost (one Ryzen CPU, short game clips; XPSNR only)."
+libvpx-vp9-webassembly-speed-vs-native-two-pass:
+  theme: audio-video-music
+  line: "Two-pass VP9 ran about 6x slower in wasm than native, x264 3.7-4.5x, with bit-identical VP9 packets (one run per row, Node on a server Xeon, no real browser)."
+llm-ai-futures-forecasting-lesswrong-prior-art:
+  theme: llm-behaviour
+  line: "No LessWrong or Alignment Forum post found, to 2026-11-06, has LLMs play the AI 2027 tabletop or run the AI Futures Model (desk search, partial comments)."
+llm-evolution-and-meta-optimization:
+  theme: llm-behaviour
+  line: "Each part of an evolutionary loop exists for LLMs, but no system found evolves all layers as one heritable genome (desk research, nothing run)."
+llm-game-master-prior-art-and-plan:
+  theme: games
+  line: "About ten small Minecraft LLM-director projects exist, none with a published multi-player session (desk research; nothing run, sources not re-opened)."
+llm-in-vrchat-pixel-shader-feasibility:
+  theme: vr-vrchat
+  line: "ShaderGPT already runs real models in Unity pixel shaders, with a VRChat/Udon example; 217 tok/s is its README figure (nothing run in Unity or VRChat)."
+local-agent-monitors-prior-art:
+  theme: running-agents
+  line: "No prior work found combines a cloud mentor over a weak local coder with probes of its activations; text signals fit a 24 GB GPU (desk research, nothing built)."
+local-video-generation-anime-rtx-4090:
+  theme: animation-graphics
+  line: "Wan 2.2 is the suggested base for anime video on a 24 GB RTX 4090; no open anime video finetune was found (mostly web claims, one clip generated)."
+  extra-topics:
+  - animation
+magic-circle-programming-languages:
+  theme: games
+  line: "Surveys prior art and designs five circle languages; suggests first a counter-clockwise stack language where neatness saves mana (desk research, nothing built)."
+  extra-topics:
+  - game-design
+minigolf-as-a-designable-physics-system:
+  theme: games
+  line: "Curling, darts and golf already map every shot and blur by skill; nobody was found joining that to hole search for minigolf (desk research, nothing simulated)."
+model-output-attestation-verdict-where-attackers-cannot-reach:
+  theme: running-agents
+  line: "No lab gives customers a checkable signature tying a verdict to a model, so run the reviewer on a host attackers cannot reach (desk research, nothing built)."
+models-forecasting-their-own-measured-behaviour:
+  theme: llm-behaviour
+  line: "Claude models' forecasts of their own and each other's behaviour missed by 0.31-0.37 on average; most true rates were 0 or 1 (ground truth 10-20 runs per cell)."
+nix-dev-builds-against-host-glibc:
+  theme: self-hosting-publishing
+  line: "When the host glibc is newer than a Nix dev shell's, host plugins can fail to load; starting via the host loader fixed a dlopen test (no VR session tried)."
+open-source-copied-autopilot-histograms-not-its-brain:
+  theme: self-hosting-publishing
+  line: "No open-source Autopilot was found; VPA copied its decayed histograms but not its per-class statistics or model ensemble (desk research, no tools run)."
+personal-web-surfing-models:
+  theme: agent-research
+  line: "No published model ranks links from one person's web history; suggests a local ranker and an LLM rerank against editable goals (desk research, not built)."
+plucked-double-bass-finite-difference-string-plan:
+  theme: audio-video-music
+  line: "A string model with contacts passed five numerical gates at 0.20 of a laptop core for four strings (its sound has not been validated by ear)."
+  extra-topics:
+  - audio
+  - music-tech
+predictor-gated-offers-cdt-exploit:
+  theme: llm-behaviour
+  line: "If a prediction only decides whether a fair bet is offered, ratificationist CDT's one stable policy loses; EDT declines (theory only, limited novelty search)."
+prior-work-mining-instruction-ab:
+  theme: agent-research
+  line: "Telling agents to mine prior work did not change whether they cloned it, but about doubled source-derived pitfalls (n=3 per cell, two tasks, one judge each)."
+  extra-topics:
+  - agent-tooling
+program-equilibrium-with-llm-written-programs:
+  theme: llm-behaviour
+  line: "Shown an exploitable cooperator, Sonnet 5.5 tried the exploit in 20 of 20 Prisoner's Dilemma programs; without that target it did not (one-shot, one wording)."
+ranked-full-text-search-vs-grep-for-an-agents-notes-vault:
+  theme: agent-research
+  line: "All-words grep scored hit@1 0.60, matching ranked FTS5, while any-word grep scored 0.40 (20 questions, one private vault, ground truth favours grep)."
+  extra-topics:
+  - agent-search
+research-routing-sonnet-opus-fanout-ab:
+  theme: agent-research
+  line: "Sonnet solo scored 3.00 of 5, Opus solo 3.94, Sonnet-reader fan-out 3.88 at about twice Opus's cost (4 tasks, one fan-out run, Claude graders only)."
+shop-demand-models-vending-bench-and-games:
+  theme: games
+  line: "Vending-Bench 1 and 2 have no shoppers, only an LLM-guessed sales figure per product; no open engine found has shoppers who remember (desk survey, nothing run)."
+software-for-ten-friends-distribution-feedback-trust-hosting:
+  theme: self-hosting-publishing
+  line: "No product found joins install, bug reports, vouching and hosting; getting reports back is the weakest link (desk survey of 62 sources, nothing installed)."
+story-decompiling-and-remixing:
+  theme: llm-behaviour
+  line: "On 86 stories a plain synopsis beat structured scene cards at equal word budget; no full extract-regenerate-edit loop found (one model family, edits untested)."
+synthv-agentic-karaoke-song-drafting:
+  theme: audio-video-music
+  line: ".svp projects are plain JSON an agent can write without the Pro edition's scripting; the biggest gap is no headless render to check output (nothing built)."
+  extra-topics:
+  - music
+traditional-card-games-with-art-free-to-ship:
+  theme: games
+  line: "French Tarot, Jass and Koi-Koi have Wikimedia Commons decks complete by file name and tagged reusable (tags read by script, art not viewed, not legal advice)."
+two-stage-user-styled-translation:
+  theme: learning-people
+  line: "No system found joins an offline per-line meaning record to a cheap user-styled renderer for Japanese game text; a design is proposed (desk research, untested)."
+unity-2022-vrchat-agent-tooling-survey:
+  theme: vr-vrchat
+  line: "On Unity 2022.3, keep a supervised live editor with a community MCP server; Unity's official CLI needs Unity 6 (README-level survey, nothing run)."
+  extra-topics:
+  - vrchat
+unity-cli-driving-a-vrchat-world-on-unity-6:
+  theme: vr-vrchat
+  line: "Unity's CLI drove a windowless Unity 6 editor with VRChat's 3.11 beta SDK; VRChat's stable SDK is still on 2022.3 (one Linux machine, one open fault)."
+verification-skill-pilot-sonnet:
+  theme: running-agents
+  line: "A verification skill changed one Sonnet 5.5 habit, property tests (5 of 5 runs with it, 0 of 5 without); an unscoped rule worsened reviews (5 runs per arm)."
+virtual-live-drummer-feasibility:
+  theme: audio-video-music
+  line: "A MIDI drummer following live piano and bass looks feasible; no product or research system found does it, and tempo following is the hard part (nothing built)."
+  extra-topics:
+  - music
+vp9-encoder-techniques-transfer-survey:
+  theme: audio-video-music
+  line: "Most newer-encoder speed ideas are already in libvpx VP9 at cpu-used 3 or have nothing to prune; an audit cut gain estimates to a third (nothing built)."
+  extra-topics:
+  - performance
+vrchat-video-player-auto-volume-leveler:
+  theme: vr-vrchat
+  line: "Udon can level loud tracks from spectrum data; in offline simulation, time above -9 LUFS fell from 6618 s to about 120 s (Linux desktop client, partly tested)."
+  extra-topics:
+  - vrchat
+wargaming-role-play-planning-evidence-llm-version:
+  theme: llm-behaviour
+  line: "Almost no evidence found that wargames improve strategy; LLM players tend to agree, so use sims to find cruxes (mostly abstracts, nothing run)."
+web-archive-tools-for-agents-and-principal:
+  theme: self-hosting-publishing
+  line: "For a web archive shared with agents, SingleFile plus a SQLite full-text catalogue matches finished apps; Karakeep is the best one (docs only, nothing run)."
+  extra-topics:
+  - agents
+which-extra-search-indices-find-what-research-missed:
+  theme: agent-research
+  line: "Re-searching 8 questions, Exa found 36 verified sources plain web search missed, Kagi 26, alphaXiv 14, scholarly APIs 8 (one replicate, Sonnet verifier)."
+  extra-topics:
+  - agent-search
+wildcard-https-and-go-links-for-a-home-lan:
+  theme: self-hosting-publishing
+  line: "One Let's Encrypt wildcard by DNS-01 plus a public record to a private ingress IP gives LAN HTTPS without a private CA (recipe checked, plan not applied)."
+workflow-scripts-vs-plain-subagents:
+  theme: running-agents
+  line: "Scripted workflows helped short fan-outs and verifier stages but failed on long waits, filing a killed job as a rejection (one thread, 5 runs, partly hunches)."
+yarn-level-knit-sweater-simulation-survey:
+  theme: animation-graphics
+  line: "A public GPU yarn solver exists, but no public code found drapes a yarn-level sweater on a body or generates cables (desk survey, nothing built)."
+  extra-topics:
+  - knitting

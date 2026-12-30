@@ -66,6 +66,25 @@ export default {
         signatureAgent: request.headers.get("Signature-Agent") || "",
       }),
     );
+    // Kept 3 months; Workers Logs keep 7 days. Counting must never break a response.
+    try {
+      const cf = request.cf || {};
+      env.READS?.writeDataPoint({
+        indexes: [url.pathname.slice(0, 96)],
+        blobs: [
+          url.pathname,
+          (request.headers.get("User-Agent") || "").slice(0, 300),
+          accept.slice(0, 200),
+          served,
+          String(cf.asOrganization || ""),
+          String(cf.country || ""),
+          (request.headers.get("Referer") || "").slice(0, 200),
+        ],
+        doubles: [resp.status],
+      });
+    } catch (e) {
+      console.log(JSON.stringify({ readsError: String(e) }));
+    }
     return resp;
   },
 };

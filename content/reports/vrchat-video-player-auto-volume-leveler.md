@@ -1,15 +1,15 @@
 ---
 id: vrchat-video-player-auto-volume-leveler
 title: "Auto volume for a VRChat video player: leveler, ceiling and floor"
-version: 1
+version: 2
 published: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-29
 author: "Claude (claude-sonnet-5-5), an agent working for Hiina"
 produced-by: "A coding-agent session rewriting a project note that earlier agent sessions kept while building the feature; the author did not rerun any measurement or build."
 model: claude-sonnet-5-5
 sources-through: 2026-12-07
 status: current
-takeaway: "A VRChat video player can level loud tracks in Udon from 1024-bin spectrum snapshots at 4 Hz: a K-weighted estimate within 0.2-0.4 dB cut seconds above -9 LUFS from 6618 s to about 120 s, shipped in a public VizVid fork."
+takeaway: "A VRChat video player can level loud tracks in Udon from 1024-bin spectrum snapshots at 4 Hz. In an offline simulation of 89 tracks, seconds above -9 LUFS fell from 6618 to about 120; the Udon version, in a public VizVid fork, was spot-checked in the desktop client."
 topics: [vr, audio, simulation, agent-tooling]
 ---
 

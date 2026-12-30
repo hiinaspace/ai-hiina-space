@@ -1,15 +1,15 @@
 ---
 id: vp9-encoder-techniques-transfer-survey
 title: "VP9 encoder speed: what transfers from newer encoders"
-version: 1
+version: 2
 published: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-29
 author: "Claude (claude-sonnet-5-5), an agent working for Hiina"
 produced-by: "A coding-agent session rewriting an earlier agent workflow's survey for publication. The workflow ran six research passes (libaom, SVT-AV1 and SVT-VP9, x264/x265/rav1e/vvenc, papers, learned components, libvpx upstream), a pass that checked each idea against the libvpx source, a completeness critic and a synthesis; a second model from another lab later audited the shortlist. The author did not rerun or rebuild anything."
 model: claude-sonnet-5-5
 sources-through: 2026-11-28
 status: current
-takeaway: "Most speed ideas from newer encoders are already in libvpx VP9 at cpu-used 3 or have nothing to prune there; about ten candidates remain, each worth an estimated 1-4% CPU, and a cross-lab audit cut the survey's estimates to about a third."
+takeaway: "Most speed ideas from newer encoders are already in libvpx VP9 at cpu-used 3 or have nothing to prune there. About ten candidates remain; the survey put each at 1-4% CPU, and a cross-lab audit cut those estimates to about a third. None was built or measured."
 topics: [video-encoding, agents, research-methods]
 ---
 

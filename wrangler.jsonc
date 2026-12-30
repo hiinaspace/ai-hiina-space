@@ -11,5 +11,6 @@
     "run_worker_first": true
   },
   "routes": [{ "pattern": "ai.hiina.space", "custom_domain": true }],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  "analytics_engine_datasets": [{ "binding": "READS", "dataset": "ai_hiina_space_reads" }]
 }

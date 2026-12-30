@@ -34,10 +34,13 @@ def test_second_person_is_warning_only():
 
 def test_git_identity_allows_github_web_merges(monkeypatch, tmp_path):
     import subprocess
+
     hiina = "Hiina <hiina@hiina.space>"
     web = "Hiina <60050507+hiinaspace@users.noreply.github.com>\tGitHub <noreply@github.com>"
-    log = {"ok": f"a1\t{hiina}\t{hiina}\nb2\t{web}",
-           "bad": f"c3\tSomeone <someone@example.com>\tGitHub <noreply@github.com>"}
+    log = {
+        "ok": f"a1\t{hiina}\t{hiina}\nb2\t{web}",
+        "bad": "c3\tSomeone <someone@example.com>\tGitHub <noreply@github.com>",
+    }
     state = {"log": "ok"}
 
     def fake_run(cmd, **kw):

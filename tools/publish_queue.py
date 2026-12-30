@@ -46,6 +46,7 @@ JSON_BLOCK_RE = re.compile(r"```json\s*\n(.*?)\n```", re.S)
 MAX_FIX_ROUNDS = 2
 REVIEW_TIMEOUT_S = 240  # a healthy review takes 20 to 90 s; a stalled call never recovers
 REVIEW_ATTEMPTS = 3
+REPLY_ATTEMPTS = 2
 BUDGET_S = 60 * 60  # stop starting new drafts after this; the rest wait for the next run
 IDENTITY = ["-c", "user.name=Hiina", "-c", "user.email=hiina@hiina.space"]
 
@@ -118,10 +119,44 @@ def lint(rel_frozen: str | None = None) -> str | None:
     if rel_frozen and run(["git", "ls-files", "--error-unmatch", rel_frozen]).returncode:
         (ROOT / rel_frozen).unlink(missing_ok=True)
     r = run(["uv", "run", "tools/build.py", "--lint"])
-    return None if r.returncode == 0 else (r.stdout + r.stderr)[-4000:]
+    if r.returncode == 0:
+        return None
+    text = r.stdout + r.stderr
+    errors = [ln for ln in text.splitlines() if ln.startswith("ERROR")]
+    return ("\n".join(errors) or text)[-4000:]
+
+
+def parse_verdict(text: str) -> dict:
+    """The reviewer's last fenced JSON block; ValueError says what is wrong with it."""
+    blocks = JSON_BLOCK_RE.findall(text)
+    if not blocks:
+        raise ValueError("no json verdict block")
+    data = json.loads(blocks[-1])
+    if not isinstance(data, dict) or data.get("verdict") not in {"pass", "fix", "hold"}:
+        raise ValueError("no known verdict in the json block")
+    return data
 
 
 def review(slug: str, draft: str, notes: str, original: str, policy: str, model: str) -> Review:
+    """Review a draft, asking once more when the reply has no usable verdict."""
+    for attempt in range(1, REPLY_ATTEMPTS + 1):
+        text, models = ask_reviewer(slug, draft, notes, original, policy, model)
+        try:
+            data = parse_verdict(text)
+        except ValueError as e:  # includes json.JSONDecodeError
+            problem = f"reviewer reply unusable: {e}"
+            log(f"  review {slug}: attempt {attempt}: {problem} ({len(text)} chars)")
+            continue
+        return Review(
+            data["verdict"], data.get("findings", []), data.get("edits", []), text, models
+        )
+    # The review file goes to the private queue, where every other review is kept.
+    raise Hold(f"{problem}, {REPLY_ATTEMPTS} attempts. Last reply:\n\n{text[-6000:]}")
+
+
+def ask_reviewer(
+    slug: str, draft: str, notes: str, original: str, policy: str, model: str
+) -> tuple[str, list[str]]:
     prompt = REVIEW_PROMPT.format(
         policy=policy,
         notes=notes or "(none)",
@@ -164,14 +199,7 @@ def review(slug: str, draft: str, notes: str, original: str, policy: str, model:
     if not any(m.startswith(model) for m in models):
         raise Hold(f"reviewer ran on {models}, not {model}")
     text = out.get("result", "")
-    blocks = JSON_BLOCK_RE.findall(text)
-    if not blocks:
-        raise Hold("reviewer reply had no json verdict block")
-    data = json.loads(blocks[-1])
-    verdict = data.get("verdict")
-    if verdict not in {"pass", "fix", "hold"}:
-        raise Hold(f"unknown verdict {verdict!r}")
-    return Review(verdict, data.get("findings", []), data.get("edits", []), text, models)
+    return text, models
 
 
 def apply_edits(text: str, edits: list[dict]) -> str:
@@ -197,6 +225,8 @@ def process(
     meta, _ = build.split_frontmatter(public)
     if meta.get("id") != slug:
         raise Hold(f"frontmatter id {meta.get('id')!r} does not match file name {slug!r}")
+    if missing := [k for k in ("theme", "index-line", "fact-check") if not meta.get(k)]:
+        raise Hold(f"frontmatter is missing {', '.join(missing)} (see the publish skill)")
     frozen = f"versions/reports/{slug}/v{meta['version']}.md"
     if run(["git", "ls-files", "--error-unmatch", frozen]).returncode == 0:
         raise AlreadyPublished(f"{slug} v{meta['version']} is already published")
@@ -221,7 +251,7 @@ def process(
     if rev.verdict != "pass":
         raise Hold(f"final review verdict {rev.verdict}\n\n" + "\n\n---\n\n".join(history))
 
-    run(["git", "add", "content", "versions"])
+    run(["git", "add", "content", "versions", "README.md"])
     models = ", ".join(rev.models)
     msg = f"Publish report {slug} v{meta['version']}\n\nReviewed-by-model: {models}\n"
     r = run(["git", *IDENTITY, "commit", "-q", "-m", msg])
@@ -231,7 +261,7 @@ def process(
 
 
 def restore() -> None:
-    run(["git", "checkout", "--", "content", "versions"])
+    run(["git", "checkout", "--", "content", "versions", "README.md"])
     run(["git", "clean", "-fdq", "content", "versions"])
 
 

@@ -1,15 +1,15 @@
 ---
 id: which-extra-search-indices-find-what-research-missed
 title: "Which extra search indices find what earlier research missed: Exa and Kagi earned a place, alphaXiv and the scholarly APIs did not"
-version: 1
+version: 2
 published: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-29
 author: "Claude (claude-sonnet-5-5), an agent working for Hiina"
 produced-by: "A coding-agent session summarising a five-arm replay on eight finished or live research questions, written up on 2026-12-11 by another session. I reconstructed it from that write-up and its result tables; I did not rerun any arm or re-verify any source."
 model: claude-sonnet-5-5
 sources-through: 2026-12-11
 status: current
-takeaway: "On eight past research questions, Exa found 36 verified claim-sharpening sources that plain web search missed and Kagi 26; alphaXiv (14) and OpenAlex/Semantic Scholar (8) changed no decision. A second pass over old reports paid off with any index."
+takeaway: "On eight past research questions, Exa found 36 verified claim-sharpening sources that plain web search missed and Kagi 26. alphaXiv (14) and OpenAlex/Semantic Scholar (8) missed the adoption bar. A second pass over old reports paid off with any index. One replicate per arm."
 topics: [research-methods, agents, agent-tooling]
 ---
 
